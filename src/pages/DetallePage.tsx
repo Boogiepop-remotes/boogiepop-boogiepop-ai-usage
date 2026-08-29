@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Card, Field, Input, SearchSelect, Section, Skeleton, Stack, Table } from '../ui'
+import { Button, Card, Field, Input, SearchSelect, Section, Select, Skeleton, Stack, Table, Text } from '../ui'
 import { PageHeader } from '../components/PageHeader'
 import { UsageUpload } from '../components/UsageUpload'
 import { useUsageData } from '../data/useUsageData'
@@ -11,10 +11,17 @@ function uniqueSorted(values: string[]): string[] {
 }
 
 const EMPTY_FILTERS = { equipo: '', proveedor: '', modelo: '', from: '', to: '', search: '' }
+const PAGE_SIZE_OPTIONS = [10, 20]
+
+type SortKey = 'fecha' | 'equipo' | 'proveedor' | 'modelo' | 'tokens' | 'requests' | 'costoUsd'
+type Sort = { key: SortKey; dir: 'asc' | 'desc' }
 
 export function DetallePage() {
   const { rows, loading } = useUsageData()
   const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0])
+  const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<Sort | null>(null)
 
   const options = useMemo(
     () => ({
@@ -43,14 +50,46 @@ export function DetallePage() {
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== '')
 
+  const sortedRows = useMemo(() => {
+    if (!sort) return filteredRows
+    const { key, dir } = sort
+    const factor = dir === 'asc' ? 1 : -1
+    return [...filteredRows].sort((a, b) => {
+      const av = a[key]
+      const bv = b[key]
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * factor
+      return String(av).localeCompare(String(bv)) * factor
+    })
+  }, [filteredRows, sort])
+
+  const handleSort = (key: string) => {
+    setSort((prev) => (prev?.key === key ? { key: key as SortKey, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key: key as SortKey, dir: 'asc' }))
+  }
+
+  // Volver a la página 1 cuando cambian los filtros, el orden o el tamaño de
+  // página — si no, se puede quedar viendo una página que ya no tiene filas.
+  // Ajuste durante el render (no un Effect): React recomienda este patrón
+  // para derivar estado a partir de otro estado que cambió en este render.
+  const filtersKey = `${JSON.stringify(filters)}|${pageSize}|${sort ? `${sort.key}-${sort.dir}` : ''}`
+  const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey)
+  if (filtersKey !== prevFiltersKey) {
+    setPrevFiltersKey(filtersKey)
+    setPage(1)
+  }
+
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize))
+  const currentPage = Math.min(filtersKey !== prevFiltersKey ? 1 : page, totalPages)
+  const pageStart = (currentPage - 1) * pageSize
+  const pageRows = sortedRows.slice(pageStart, pageStart + pageSize)
+
   const columns = [
     { header: 'Fecha', cell: (r: UsageRow) => r.fecha, sortKey: 'fecha' },
     { header: 'Equipo', cell: (r: UsageRow) => r.equipo, sortKey: 'equipo' },
     { header: 'Proveedor', cell: (r: UsageRow) => r.proveedor, sortKey: 'proveedor' },
     { header: 'Modelo', cell: (r: UsageRow) => r.modelo, sortKey: 'modelo' },
-    { header: 'Tokens', cell: (r: UsageRow) => formatInt(r.tokens), align: 'right' as const },
-    { header: 'Requests', cell: (r: UsageRow) => formatInt(r.requests), align: 'right' as const },
-    { header: 'Costo', cell: (r: UsageRow) => formatUsd(r.costoUsd), align: 'right' as const },
+    { header: 'Tokens', cell: (r: UsageRow) => formatInt(r.tokens), align: 'right' as const, sortKey: 'tokens' },
+    { header: 'Requests', cell: (r: UsageRow) => formatInt(r.requests), align: 'right' as const, sortKey: 'requests' },
+    { header: 'Costo', cell: (r: UsageRow) => formatUsd(r.costoUsd), align: 'right' as const, sortKey: 'costoUsd' },
   ]
 
   return (
@@ -111,10 +150,59 @@ export function DetallePage() {
 
           <Table
             columns={columns}
-            rows={filteredRows}
+            rows={pageRows}
             rowKey={(r) => r.id}
             empty="Ninguna fila coincide con los filtros actuales."
+            sort={sort ?? undefined}
+            onSort={handleSort}
           />
+
+          {sortedRows.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <Text muted className="text-sm">
+                Mostrando {pageStart + 1}–{Math.min(pageStart + pageSize, sortedRows.length)} de{' '}
+                {sortedRows.length}
+              </Text>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Text as="span" muted className="text-sm">
+                    Por página
+                  </Text>
+                  <Select
+                    id="detalle-page-size"
+                    aria-label="Registros por página"
+                    className="w-20"
+                    value={String(pageSize)}
+                    onChange={(e) => setPageSize(Number(e.target.value))}
+                    options={PAGE_SIZE_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage <= 1}
+                  >
+                    Anterior
+                  </Button>
+                  <Text muted className="text-sm">
+                    Página {currentPage} de {totalPages}
+                  </Text>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage >= totalPages}
+                  >
+                    Siguiente
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </>
       )}
     </Stack>
