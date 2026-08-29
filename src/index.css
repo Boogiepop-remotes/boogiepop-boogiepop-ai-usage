@@ -13,9 +13,29 @@
   --color-bp-body:        var(--bp-body);
   --color-bp-muted:       var(--bp-muted);
   --color-bp-border:      var(--bp-border);
+  --color-bp-error:       var(--bp-error);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+}
+
+/*
+ * Dark mode: el toggle (`ThemeToggle`) estampa `data-theme` en <html> — sin atributo, sigue el
+ * `:root` claro de `boogiepop-ui/styles.css` sin tocarlo. Solo se pisan los tokens `--bp-*`, así
+ * que cada componente de `src/ui` (Card, Button, Table, Input…) se adapta solo.
+ */
+:root[data-theme='dark'] {
+  --bp-primary:        #7c8cff;
+  --bp-primary-hover:  #6a78e6;
+  --bp-accent:         #a78bfa;
+  --bp-bg:             #0f1117;
+  --bp-muted-bg:       #1a1d29;
+  --bp-body:           #eef0ff;
+  --bp-muted:          #9aa0c3;
+  --bp-border:         #2c2f45;
+  --bp-error:          #ff6b7a;
+  --bp-focus-ring:     rgba(124, 140, 255, 0.35);
+  --bp-surface:        #14151f;
 }
 
 /*

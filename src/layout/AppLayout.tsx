@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { NavTabs } from '../components/NavTabs'
+import { ThemeToggle } from '../components/ThemeToggle'
 
 /**
  * Ocupa todo el alto/ancho disponible: standalone (`App` ya da `min-h-svh`), y en hub el padre usa
@@ -13,6 +14,7 @@ export function AppLayout() {
         <NavTabs />
         <Outlet />
       </div>
+      <ThemeToggle />
     </div>
   )
 }

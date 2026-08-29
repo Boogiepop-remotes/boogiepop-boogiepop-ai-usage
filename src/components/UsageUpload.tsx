@@ -48,12 +48,12 @@ export function UsageUpload() {
         </Text>
       )}
       {autoLoadError && !fileName ? (
-        <Text className="text-sm text-red-600">
+        <Text className="text-sm text-bp-error">
           {autoLoadError} — subí el archivo a mano.
         </Text>
       ) : null}
       {missingColumns.length > 0 ? (
-        <Text className="text-sm text-red-600">
+        <Text className="text-sm text-bp-error">
           Faltan columnas: {missingColumns.join(', ')}
         </Text>
       ) : null}
