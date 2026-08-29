@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import './ui/styles.css';
+
+/*
+  Mapeo de tokens bp-* a clases utilitarias Tailwind.
+  Genera: text-bp-body, bg-bp-muted-bg, border-bp-border, etc.
+*/
+@theme {
+  --color-bp-primary:     var(--bp-primary);
+  --color-bp-accent:      var(--bp-accent);
+  --color-bp-bg:          var(--bp-bg);
+  --color-bp-muted-bg:    var(--bp-muted-bg);
+  --color-bp-body:        var(--bp-body);
+  --color-bp-muted:       var(--bp-muted);
+  --color-bp-border:      var(--bp-border);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+/*
+ * `a { color: var(--bp-primary) }` in boogiepop-ui/styles.css is unlayered CSS, so it beats any
+ * Tailwind utility (which Tailwind emits inside `@layer utilities`) regardless of specificity —
+ * `text-white` on a NavLink loses to it, rendering blue text on a blue background. Matches the
+ * seed's own `.bp-btn-primary` pattern of a literal white for text on a filled primary background.
+ */
+.bp-nav-tab-active {
+  color: #fff;
+}
