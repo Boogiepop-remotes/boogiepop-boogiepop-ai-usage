@@ -11,6 +11,35 @@ export type UsageRow = {
 
 export type UsageBucket = 'day' | 'week' | 'month'
 
+/**
+ * `equipo` values each scoped role is restricted to, matched case/accent-insensitively (the CSV's
+ * own spelling of "Ingenieria"/"Producto" isn't fixed — see DECISIONS.md). A role with no entry
+ * here is unrestricted. Add an entry to scope a new role to an area.
+ */
+const ROLE_EQUIPO_SCOPES: Record<string, Set<string>> = {
+  AI_ENGINEERING: new Set(['ingenieria']),
+  AI_PRODUCT: new Set(['producto']),
+}
+
+const DIACRITICS_RANGE = new RegExp('[̀-ͯ]', 'g')
+
+function normalizeEquipoName(value: string): string {
+  return value.normalize('NFD').replace(DIACRITICS_RANGE, '').trim().toLowerCase()
+}
+
+/**
+ * Row-level visibility by role: AI_ALL always sees every row. Otherwise, the union of every
+ * ROLE_EQUIPO_SCOPES role the user holds restricts which equipo values are visible; a user holding
+ * none of the scoped roles (staff/viewer/AI_ADMIN/no roles) stays unrestricted. See DECISIONS.md.
+ */
+export function filterRowsForRoles(rows: UsageRow[], roleNames: string[]): UsageRow[] {
+  if (roleNames.includes('AI_ALL')) return rows
+  const scopedRoles = roleNames.filter((name) => ROLE_EQUIPO_SCOPES[name])
+  if (scopedRoles.length === 0) return rows
+  const allowedEquipo = new Set(scopedRoles.flatMap((name) => [...ROLE_EQUIPO_SCOPES[name]]))
+  return rows.filter((r) => allowedEquipo.has(normalizeEquipoName(r.equipo)))
+}
+
 export type Totals = {
   costoUsd: number
   tokens: number

@@ -14,7 +14,7 @@ const BUCKET_OPTIONS = [
 ]
 
 export function ResumenPage() {
-  const { rows, loading } = useUsageData()
+  const { rows, fileName, loading } = useUsageData()
   const [bucket, setBucket] = useState<UsageBucket>('day')
 
   const totals = useMemo(() => sumTotals(rows), [rows])
@@ -52,10 +52,15 @@ export function ResumenPage() {
             <Skeleton lines={4} />
           </Card>
         </>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && fileName === null ? (
         <EmptyState
           title="Todavía no subiste ningún CSV"
           hint="Subí el archivo con las columnas fecha, equipo, proveedor, modelo, tokens, requests, costo_usd para ver el consumo."
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title="Sin datos para tu equipo"
+          hint="El archivo subido no tiene filas para el área a la que tenés acceso."
         />
       ) : (
         <>

@@ -17,7 +17,7 @@ type SortKey = 'fecha' | 'equipo' | 'proveedor' | 'modelo' | 'tokens' | 'request
 type Sort = { key: SortKey; dir: 'asc' | 'desc' }
 
 export function DetallePage() {
-  const { rows, loading } = useUsageData()
+  const { rows, fileName, loading } = useUsageData()
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0])
   const [page, setPage] = useState(1)
@@ -100,7 +100,7 @@ export function DetallePage() {
         <Card>
           <Skeleton lines={6} />
         </Card>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && fileName === null ? (
         <Table
           columns={columns}
           rows={[]}
@@ -110,6 +110,13 @@ export function DetallePage() {
               Todavía no subiste ningún CSV. Volvé a <Link to="/" className="bp-inline-code">Resumen</Link> para subirlo.
             </>
           }
+        />
+      ) : rows.length === 0 ? (
+        <Table
+          columns={columns}
+          rows={[]}
+          rowKey={() => ''}
+          empty="El archivo subido no tiene filas para el área a la que tenés acceso."
         />
       ) : (
         <>

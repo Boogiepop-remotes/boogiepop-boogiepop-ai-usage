@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { Text } from '../ui'
+import { useAppAuth } from '../auth/AuthGate'
+import { Button, Text } from '../ui'
 
 const TABS = [
   { to: '/', label: 'Resumen' },
@@ -8,8 +9,13 @@ const TABS = [
 
 const SNOWFLAKE_EMAIL = String(import.meta.env.VITE_SNOWFLAKE_EMAIL || '').trim()
 
-/** Navbar: tabs a las dos pantallas a la izquierda, email de sesión a la derecha. */
+/** Navbar: tabs a las dos pantallas a la izquierda, email de sesión + cerrar sesión a la derecha. */
 export function NavTabs() {
+  const { enabled, snapshot, busy, logout } = useAppAuth()
+  // Host-bridge sessions (embedded in the hub) are logged out from the hub shell, not here —
+  // logoutStandalone() only clears a local token this session never had.
+  const canLogout = enabled && snapshot.source === 'token+me'
+
   return (
     <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-bp-border pb-2">
       <div className="flex gap-2">
@@ -28,11 +34,18 @@ export function NavTabs() {
           </NavLink>
         ))}
       </div>
-      {SNOWFLAKE_EMAIL ? (
-        <Text muted className="text-sm">
-          {SNOWFLAKE_EMAIL}
-        </Text>
-      ) : null}
+      <div className="flex items-center gap-3">
+        {SNOWFLAKE_EMAIL ? (
+          <Text muted className="text-sm">
+            {SNOWFLAKE_EMAIL}
+          </Text>
+        ) : null}
+        {canLogout ? (
+          <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void logout()}>
+            Cerrar sesión
+          </Button>
+        ) : null}
+      </div>
     </nav>
   )
 }

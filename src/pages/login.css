@@ -1,0 +1,207 @@
+/*
+ * Canonical Boogiepop login — same in every app when Auth is enabled.
+ * Brand: ink #0a0c0f · accent #2dd4bf · Bricolage + IBM Plex Sans/Mono
+ */
+.bp-login {
+  --ink: #0a0c0f;
+  --ink-raised: #12151b;
+  --ink-line: #232830;
+  --text: #edf0f2;
+  --text-soft: #a4abb6;
+  --text-mute: #6b7280;
+  --accent: #2dd4bf;
+  --accent-soft: #1f9c8d;
+  --err: #f87171;
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.bp-login *,
+.bp-login *::before,
+.bp-login *::after {
+  box-sizing: border-box;
+}
+
+.bp-login__atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 0
+  );
+  background-size: 28px 28px;
+}
+
+.bp-login__atmosphere::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 1200px;
+  height: 900px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.16), transparent 70%);
+  filter: blur(10px);
+}
+
+.bp-login__panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 24rem);
+  margin: 0;
+  padding: 2rem 1.75rem 1.75rem;
+  border: 1px solid var(--ink-line);
+  border-radius: 16px;
+  background: var(--ink-raised);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.bp-login h1.bp-login__brand,
+.bp-login__brand {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 7vw, 2.85rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-wrap: unset;
+}
+
+.bp-login__brand em {
+  font-style: normal;
+  color: var(--accent);
+  font-family: inherit;
+}
+
+.bp-login p.bp-login__lead,
+.bp-login__lead {
+  margin: 0 0 1.75rem;
+  max-width: 32ch;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.bp-login__field {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.bp-login__field > span {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.bp-login__field input,
+.bp-login input[type='email'],
+.bp-login input[type='password'] {
+  width: 100%;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--ink-line);
+  border-radius: 9999px;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+}
+
+.bp-login__field input::placeholder {
+  color: var(--text-mute);
+  opacity: 1;
+}
+
+.bp-login__field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
+}
+
+.bp-login__error {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--err);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+}
+
+.bp-login button.bp-login__submit,
+.bp-login__submit {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1.5rem;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.bp-login__submit:hover:not(:disabled) {
+  transform: scale(1.03);
+  box-shadow: 0 0 32px rgba(45, 212, 191, 0.45);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.bp-login__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.bp-login p.bp-login__foot,
+.bp-login__foot {
+  margin: 1.35rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  text-align: center;
+}

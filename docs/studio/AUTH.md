@@ -151,8 +151,104 @@ No cerrar el turno solo porque compiló.
 
 ---
 
-## 9. Referencias
+---
 
-- SDK: repo `boogiepop-auth-sdk` — `hasRole`, `hasAbility`, `useBoogiepopSession`.
-- Seed: `spec-kit/vite-react-notes.md`, `AuthPlaceholder.tsx`.
+## 10. Cómo activar login (página de login Boogiepop)
+
+**Pedido típico:** “agregá login”, “que pida usuario/contraseña”, “habilitá auth”, “solo
+entran con cuenta Boogiepop”.
+
+Auth **no se inventa** en la app (ni Clerk, ni Auth0, ni un JWT casero). Se **activa** desde el
+panel claudeStarter (o el MCP del panel). Eso escribe envs, vende el SDK y, si faltan, crea la
+página de login.
+
+### 10.1 Activar (obligatorio primero)
+
+1. Abrí la app en el panel → pestaña **Auth**.
+2. **Enable auth**.
+3. Ambientes (solo dos):
+   - **preview** — Studio local **y** deploys preview. URL típica: `http://localhost:3000`
+     (API Boogiepop local) o la URL de preview del API.
+   - **prod** — solo producción (p.ej. `https://boogiepop.cloud`).
+4. Elegí el ambiente activo → **Save & apply**.
+5. Reiniciá Nest / Vite / Expo para que tomen el `.env`.
+
+**MCP** (si el agente tiene `boogiepop-starter` y el panel corre en `:4701`):
+
+```
+starter_set_auth
+  name: <slug>
+  enabled: true
+  activeEnv: preview   # o prod
+  previewUrl: http://localhost:3000
+  prodUrl: https://boogiepop.cloud   # opcional
+```
+
+### 10.2 Qué deja el panel
+
+| Artefacto | Rol |
+|-----------|-----|
+| `VITE_AUTH_ENABLED=1` + `VITE_BOOGIEPOP_API_URL` | Front muestra login |
+| Nest `BOOGIEPOP_API_URL` + `AUTH_ENABLED` | Guard valida Bearer vía `/api/auth/me` |
+| `front/vendor/boogiepop-auth-sdk` | SDK (`useBoogiepopAuth`, `hasRole`, …) |
+| `src/pages/LoginPage.tsx` (+ `login.css`) | UI canónica (panel la re-copia al activar) |
+| `src/auth/AuthGate.tsx` | Si no hay sesión → LoginPage |
+| `AppRoutes` envuelto en `<AuthGate>` | Cableado de rutas |
+
+En **preview**, Nest suele quedar con `BOOGIEPOP_AUTH_OPTIONAL=1` (soft si el API está caído).
+En **prod**, `AUTH_OPTIONAL=0` (estricto).
+
+### 10.3 Login UI canónica (igual en todas las apps)
+
+Al activar auth, el panel **siempre copia** desde el seed:
+
+- `boogiepop-react-seed/src/pages/LoginPage.tsx`
+- `boogiepop-react-seed/src/pages/login.css`
+- `boogiepop-react-seed/src/auth/AuthGate.tsx` (activa el SDK + contexto)
+
+Misma marca en todas las apps (teal `#2dd4bf`, Bricolage + IBM Plex). No inventes otro login
+ni otro CSS por app al “agregar auth”. Si el usuario pide customizar el look, ahí sí se edita
+`LoginPage` — hasta entonces, la versión del seed es la única.
+
+### 10.3b SDK activo → usuario + roles
+
+Con `VITE_AUTH_ENABLED=1`, `AuthGate` monta `useBoogiepopAuth`:
+
+1. Login → guarda JWT.
+2. SDK llama `GET /api/auth/me` → hidrata `snapshot.user`, `snapshot.roles`, `snapshot.abilities`.
+3. Cualquier página bajo el gate lee la sesión con:
+
+```tsx
+import { useAppAuth } from '../auth/AuthGate'
+import { hasRole } from '@boogiepop/auth-sdk'
+
+const { snapshot, enabled } = useAppAuth()
+const isOwner = enabled && hasRole(snapshot, 'owner', APPLICATION_ID)
+```
+
+Sin login habilitado no hay identidad: `useAppAuth().enabled === false` y los roles quedan vacíos.
+El catálogo de Roles del panel solo aplica con Auth ON.
+
+### 10.4 Después de activar
+
+1. **`src/auth/AuthGate.tsx`** — no lo reemplaces por otro flujo.
+2. Roles / permisos en UI → secciones 1–9 (`hasRole` / `hasAbility`).
+3. Reiniciá Nest / Vite / Expo.
+
+`AppRoutes` debe quedar envuelto en `<AuthGate>`.
+
+### 10.5 Prohibido
+
+- Inventar un segundo login o un provider externo.
+- Solo poner `VITE_AUTH_ENABLED=1` sin AuthGate/LoginPage/SDK.
+- Dejar un login naranja/ámbar u otro skin distinto al canónico del seed.
+- Quitar `AuthGate` sin reemplazo equivalente con el SDK.
+---
+
+## 11. Referencias
+
+- SDK: repo `boogiepop-auth-sdk` / `@boogiepop/auth-sdk` — `hasRole`, `hasAbility`, `useBoogiepopAuth`.
+- Seed: `src/pages/LoginPage.tsx`, `src/auth/AuthGate.tsx`, `AuthPlaceholder.tsx`.
+- Panel: Auth → Enable → Save & apply (ambientes **preview** | **prod**).
+- MCP: `starter_get_auth` / `starter_set_auth`.
 - App Studio (maintainers): `boogiepop-app-studio/docs/studio/auth-y-roles.md`.

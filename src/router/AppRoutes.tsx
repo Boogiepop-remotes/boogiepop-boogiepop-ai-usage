@@ -3,6 +3,7 @@ import { AppLayout } from '../layout/AppLayout'
 import { UsageDataProvider } from '../data/UsageDataContext'
 import { ResumenPage } from '../pages/ResumenPage'
 import { DetallePage } from '../pages/DetallePage'
+import { AuthGate } from '../auth/AuthGate'
 
 /**
  * Rutas relativas cuando el Shell se monta bajo `/hub/react-remote/*` en el host
@@ -14,6 +15,7 @@ import { DetallePage } from '../pages/DetallePage'
 export function AppRoutes() {
   return (
     <UsageDataProvider>
+      <AuthGate>
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<ResumenPage />} />
@@ -21,6 +23,7 @@ export function AppRoutes() {
           <Route path="*" element={<ResumenPage />} />
         </Route>
       </Routes>
+    </AuthGate>
     </UsageDataProvider>
   )
 }

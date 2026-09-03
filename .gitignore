@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Studio cheap-static: public VITE_* for Actions build
+!.env.production
